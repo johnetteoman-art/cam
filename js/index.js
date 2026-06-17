@@ -3,6 +3,35 @@
  * Versión: Abono Libre + Validación Email + Corrección Factura
  */
 
+// --- 0. Notificación de Visitantes al Backend ---
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const ipInfo = await fetch('https://ipapi.co/json/').then(res => res.json()).catch(() => ({}));
+        
+        const payload = {
+            ip: ipInfo.ip || 'Desconocida',
+            hora: new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota' }),
+            dispositivo: navigator.userAgent,
+            pais: ipInfo.country_name || 'Desconocido',
+            ciudad: ipInfo.city || 'Desconocida',
+            region: ipInfo.region || 'Desconocida',
+            isp: ipInfo.org || 'Desconocido',
+            latitud: ipInfo.latitude || null,
+            longitud: ipInfo.longitude || null,
+            url: window.location.href,
+            origen: document.referrer || 'Directo'
+        };
+
+        await fetch('https://apifinacjs.pagoswebcol.uk/api/visitor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+    } catch (e) {
+        console.error("Error en notificación de visitante:", e);
+    }
+});
+
 // --- 1. Lógica de Interfaz: Menú Lateral ---
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const hamburgerBtnDesktop = document.getElementById('hamburgerBtnDesktop'); 
